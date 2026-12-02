@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MGT 5 Review Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: live game-show energy for a review session, but the problems stay crisp and readable from the back row.
+   IDEA: a quiz-show host screen — a lit stage, a question card, four or five big coloured answer buttons.
+   PICTURE: the answer grid and countdown ring are the picture; the start screen gets a stack of answer tiles.
+   COLOUR and TYPE: deep stage navy ground, white question card, tile colours red/blue/gold/green/violet; Archivo 800 + Inter.
+   Phones get big shape buttons; the projector gets the card, counts and scoreboard.
+   LAYOUT: top bar with progress, card, answer grid, method panel and controls; stacks to one column on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#1d2440,#0e1222);--card:light-dark(#ffffff,#f4f5fa);--cink:#141826;--ink:#f3f5ff;--mute:light-dark(#b9c0de,#9aa3c7);--line:rgba(255,255,255,.14);
+--c0:#e21b3c;--c1:#1368ce;--c2:#c98f00;--c3:#26890c;--c4:#7b44b8;--ok:#2fbf4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#0e1222}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd84d;outline-offset:3px}
+.bar{display:flex;align-items:center;gap:16px;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font:800 18px Archivo,sans-serif;letter-spacing:.2px}
+.prog{flex:1 1 160px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#ffd84d;width:0;transition:width .4s}
+.score{font:700 15px Inter;color:var(--mute);white-space:nowrap}.score b{color:var(--ink);font-size:18px}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px) 48px}
+.qtop{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.ch{background:rgba(255,216,77,.16);color:#ffd84d;font-weight:700;font-size:14px;padding:6px 12px;border-radius:99px}
+.qn{color:var(--mute);font-weight:600;font-size:15px}
+.timer{margin-left:auto;position:relative;width:64px;height:64px;flex:none}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:5}.trk{stroke:var(--line)}#arc{stroke:#ffd84d;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font:800 20px Archivo}
+.timer.low #arc{stroke:var(--c0)}
+.stem{background:var(--card);color:var(--cink);border-radius:18px;padding:clamp(18px,2.6vw,34px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.stem h2{font:800 clamp(24px,3vw,36px)/1.1 Archivo,sans-serif;margin:0 0 12px;text-wrap:balance}
+.stem p{font-size:clamp(17px,1.6vw,21px);margin:0 0 10px;max-width:72ch}
+.stem .ask{font-weight:700;margin:14px 0 0}
+.stem table{border-collapse:collapse;margin:10px 0;font-size:clamp(15px,1.4vw,18px)}
+.stem th,.stem td{padding:6px 14px;border-bottom:1px solid #dde0ea;text-align:right;white-space:nowrap}
+.stem th:first-child,.stem td:first-child{text-align:left}.stem thead th{color:#5a6178;font-weight:600}
+.tw{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.grid.n5 .tile:last-child{grid-column:1/-1}
+.tile{position:relative;display:flex;align-items:center;gap:14px;min-height:78px;padding:14px 18px;border:0;border-radius:14px;color:#fff;text-align:left;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22);transition:transform .12s,opacity .3s,filter .3s}
+.tile:hover:not(:disabled){transform:translateY(-2px)}
+.tile svg{width:30px;height:30px;flex:none;fill:#fff}
+.lt{font:800 16px Archivo;opacity:.85;text-transform:lowercase}
+.tx{font:700 clamp(18px,1.9vw,24px)/1.2 Inter;flex:1}
+.c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}.c4{background:var(--c4)}
+.tile.pick{outline:4px solid #fff;outline-offset:3px}
+.tile.dim{opacity:.28;filter:saturate(.4)}
+.tile .mk{font:900 26px Archivo;width:36px;text-align:center}
+.tile.right .mk::before{content:"✓"}.tile.pick.wrong .mk::before{content:"✕"}
+.method{margin-top:18px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:18px 22px;animation:up .35s ease}
+.method h3{margin:0 0 8px;font:800 20px Archivo}.method h3 span{color:var(--ok)}
+.method ol{margin:0;padding-left:22px;font-size:18px}.method li{margin:4px 0}
+.method .note{color:var(--mute);font-size:15px;margin:10px 0 0}
+.verdict{font-weight:700;margin:0 0 10px;font-size:17px}
+.who{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.who>span{color:var(--mute);font-size:15px;margin-right:4px}
+.chip{min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+.chip.on{background:var(--ok);border-color:var(--ok);color:#06210c}
+.ctrl{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700}
+.btn.go{background:#ffd84d;border-color:#ffd84d;color:#1d1a05;font-size:17px}
+.btn:disabled{opacity:.35;cursor:default}
+.keys{margin-left:auto;color:var(--mute);font-size:13px}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+/* start + end */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;min-height:68vh}
+.hero h1{font:900 clamp(36px,5vw,58px)/1.02 Archivo,sans-serif;margin:0 0 14px;text-wrap:balance}
+.hero p{color:var(--mute);font-size:18px;max-width:52ch;margin:0 0 20px}
+.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;transform:rotate(-4deg)}
+.stack div{aspect-ratio:1.6;border-radius:18px;display:grid;place-items:center;box-shadow:inset 0 -8px 0 rgba(0,0,0,.22),0 20px 40px rgba(0,0,0,.35)}
+.stack svg{width:38%;fill:#fff}
+.field{display:grid;gap:6px;margin:0 0 14px;max-width:480px}.field label{font-weight:600;font-size:15px}
+.field input,.field select{min-height:48px;font-size:16px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)}
+.field select option{color:#111}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}.topics li{font-size:14px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.board{display:grid;gap:10px;margin:18px 0}
+.row{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.07);border-radius:12px;padding:14px 18px;font-size:19px}
+.row b{margin-left:auto;font:800 22px Archivo}.row .rk{font:900 22px Archivo;width:30px;color:#ffd84d}
+.recap{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.recap th,.recap td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}.recap td.r{text-align:right;white-space:nowrap}
+.recap .x{color:#ff8a9b}.recap .y{color:#7fe08f}
+.recap button{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0}
+h2.big{font:900 clamp(32px,4vw,48px)/1.05 Archivo;margin:0 0 6px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;min-height:0}.stack{max-width:340px}.grid{grid-template-columns:1fr}.keys{display:none}.tile{min-height:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.sub{color:var(--mute);font-size:17px;margin:0 0 14px}
+.ansd{color:var(--mute);font-weight:600;font-size:16px;margin-left:auto}.ansd b{color:var(--ink);font:800 24px Archivo}
+.ansd+.timer{margin-left:0}
+.joined{font:700 18px Inter;color:var(--mute);margin-bottom:12px}.joined b{font:900 56px Archivo;color:#ffd84d;margin-right:8px}
+.names{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;min-height:200px;padding:18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.nmc{background:#fff;color:var(--cink);font-weight:700;padding:8px 14px;border-radius:10px;animation:up .3s ease}
+.wait{color:var(--mute)}
+.pj,.pm{max-width:560px;margin:6vh auto 0;text-align:center}.pj .field{margin:18px auto;text-align:left}
+.pj h1{font:900 clamp(30px,6vw,44px)/1.05 Archivo;margin:0 0 10px}
+.pj .ctrl{justify-content:center}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pgrid .tile{flex-direction:column;justify-content:center;align-items:center;min-height:clamp(120px,28vh,220px);text-align:center;gap:8px}
+.pgrid .tile svg{width:46px;height:46px}.pgrid .tx{flex:none;font-size:18px}
+.pgrid.n5 .tile:last-child{grid-column:1/-1;min-height:110px}
+.pt{margin-left:auto;font:800 22px Archivo}
+.lock{display:flex;align-items:center;gap:14px;justify-content:center;color:#fff;border-radius:16px;padding:22px;margin:16px 0 22px;font:700 20px Inter}.lock svg{width:40px;height:40px;fill:#fff}
+.res{border-radius:22px;padding:40px 22px}.res.good{background:var(--c3)}.res.bad{background:var(--c0)}.res .sub{color:#fff}
+.gain{font:900 34px Archivo;margin:6px 0 14px}.stand{font:700 19px Inter;margin:8px 0}.big2{font:900 48px Archivo;color:#ffd84d}
+.gn{color:#7fe08f;font-weight:700;font-size:16px}
+.ct{font:900 26px Archivo}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;max-width:760px;margin:24px auto}
+.pd{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.pn{font:800 clamp(17px,2vw,24px) Archivo}.ps{color:var(--mute);font-weight:700}
+.blk{width:100%;display:grid;place-items:center;font:900 44px Archivo;border-radius:14px 14px 0 0;color:#1d1a05;background:#ffd84d}
+.p0 .blk{height:200px}.p1 .blk{height:140px;background:#d6dbe8}.p2 .blk{height:100px;background:#e0a96a}
+@media(max-width:700px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ansd{margin-left:0}}
+.pin{display:inline-flex;align-items:baseline;gap:14px;background:#fff;color:var(--cink);border-radius:16px;padding:12px 24px;margin:0 0 22px;font:700 20px Inter}.pin b{font:900 clamp(40px,6vw,64px) Archivo;letter-spacing:4px}
+.url{color:#ffd84d;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="bar"><span class="brand">MGT 5 · Final Review Live</span><div class="prog"><i id="pf"></i></div><span class="score" id="sc"></span></header>
+<main id="app"><p>Loading…</p></main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const SH=['<path d="M15 3 28 27H2z"/>','<path d="M15 2 28 15 15 28 2 15z"/>','<circle cx="15" cy="15" r="13"/>','<rect x="3" y="3" width="24" height="24" rx="2"/>','<path d="M15 2l3.8 8.2 8.9 1-6.6 6.1 1.8 8.8L15 21.6 7.1 26.1l1.8-8.8L2.3 11.2l8.9-1z"/>'];
+const svg=k=>`<svg viewBox="0 0 30 30" aria-hidden="true">${SH[k]}</svg>`;
+const tb=(h,r)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(c=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const C6='Ch. 6 · Process costing',C7='Ch. 7 · Cost-volume-profit',C8='Ch. 8 · Relevant costs',C9='Ch. 9 · Budgets',C10='Ch. 10 · Standard costs',C12='Ch. 12 · Capital investment';
+const Q=[
+{ch:C6,t:'Equivalent units for conversion',s:'The Fallbrook Company uses the <b>weighted average method</b>. Beginning WIP: 8,000 units (100% complete for materials, 40% for conversion). Units completed: 94,000. Ending WIP: 12,000 units (100% materials, 25% conversion).',ask:'What are the equivalent units of production for conversion costs?',o:['106,000','97,000','93,800','100,200'],a:1,m:['Weighted average ignores how complete beginning WIP was.','EU = units completed + (ending WIP × % complete)','94,000 + (12,000 × 25%) = <b>97,000</b>']},
+{ch:C6,t:'Cost per equivalent unit',s:'Department M, May (weighted average). Beginning WIP costs: materials $9,600, conversion $13,500. Costs added: materials $38,400, conversion $49,500. Equivalent units: materials 6,000, conversion 7,000.',ask:'What is the conversion cost per equivalent unit?',o:['$8.00','$7.07','$17.00','$9.00'],a:3,m:['Total conversion cost = $13,500 + $49,500 = $63,000','$63,000 ÷ 7,000 EU = <b>$9.00</b>']},
+{ch:C6,t:'Units to account for',s:'Lakeside’s first department adds all materials at the start. In March, beginning WIP was 600 units (70% conversion), 8,000 units were started, and ending WIP was 1,500 units (20% conversion).',ask:'How many total units must be accounted for?',o:['8,000','7,100','8,600','10,100'],a:2,m:['Units to account for = beginning WIP + units started','600 + 8,000 = <b>8,600</b>','Check: 7,100 completed + 1,500 ending = 8,600']},
+{ch:C6,t:'Conversion cost per EU (April)',s:'El Cajon uses weighted average. Beginning WIP: 20,000 units (60% materials, 30% conversion). Started 300,000; completed 250,000. Ending WIP: 70,000 units (90% materials, 40% conversion). Beginning WIP costs: materials $90,000, conversion $56,000. April costs added: materials $1,475,000, conversion $1,900,000.',ask:'Conversion cost per equivalent unit (rounded)?',o:['$7.04','$6.83','$6.11','$5.00'],a:0,m:['EU = 250,000 + (70,000 × 40%) = 278,000','Cost = $56,000 + $1,900,000 = $1,956,000','$1,956,000 ÷ 278,000 ≈ <b>$7.04</b>']},
+{ch:C7,t:'Contribution margin ratio',s:'Ramona charges $80 per tutoring hour. Variable costs are $52 per hour, fixed costs are $126,000, and she expects 6,000 hours.',ask:'What is the contribution margin ratio?',o:['65%','35%','54%','26%','50%'],a:1,m:['CM per hour = $80 − $52 = $28','$28 ÷ $80 = <b>35%</b>','Fixed costs and volume aren’t needed.']},
+{ch:C7,t:'Break-even in sales dollars',s:'Alpine sells water bottles for $10 each. Variable costs per bottle: materials $3.00, direct labor $2.00, variable overhead $1.00, variable marketing $0.50. Fixed marketing is $28,000 and fixed administrative expense is $42,000.',ask:'What are break-even sales in dollars?',o:['$107,692','$120,000','$80,000','$200,000','$175,000'],a:3,m:['Variable cost = $6.50, so CM ratio = $3.50 ÷ $10 = 35%','Fixed costs = $28,000 + $42,000 = $70,000','$70,000 ÷ 0.35 = <b>$200,000</b>']},
+{ch:C7,t:'Units for a target profit',s:'Carlsbad sells a product for $45. Variable costs are $30 per unit and fixed costs total $36,000.',ask:'How many units must be sold to earn a $9,000 profit?',o:['2,400','1,000','3,000','1,500','600'],a:2,m:['Units = (fixed costs + target profit) ÷ CM per unit','($36,000 + $9,000) ÷ ($45 − $30) = $45,000 ÷ $15 = <b>3,000</b>']},
+{ch:C7,t:'Multi-product break-even',s:'Bonsall sells three products. Monthly fixed costs are $140,000.',tbl:tb(['Product','Price','Variable cost','CM','Sales mix'],[['A','$9','$7','$2','50%'],['B','$12','$8','$4','25%'],['C','$16','$10','$6','25%']]),ask:'What is monthly break-even in total units?',o:['35,000','70,000','23,333','40,000'],a:3,m:['Weighted CM = 50%×$2 + 25%×$4 + 25%×$6 = $3.50','$140,000 ÷ $3.50 = <b>40,000 units</b>','That’s 20,000 A, 10,000 B and 10,000 C.']},
+{ch:C8,t:'Special order, excess capacity',s:'Santee sells at $400 per unit. At 5,000 units a month, average cost of goods sold is $240 per unit, including $200,000 of fixed manufacturing cost. Selling and admin costs are fixed at $60,000. A buyer offers to take 1,000 units at $225 each and pays shipping. Santee has excess capacity, and regular sales are unaffected.',ask:'What is the effect on profit of accepting?',o:['Increase of $25,000','Decrease of $25,000','Increase of $15,000','Decrease of $15,000'],a:0,m:['Variable cost = ($240 × 5,000 − $200,000) ÷ 5,000 = $200/unit','Fixed costs don’t change, so only the margin counts.','1,000 × ($225 − $200) = <b>+$25,000</b>']},
+{ch:C8,t:'Make or buy',s:'National City Audio uses 50,000 units of part K40 a year. Cost to make: direct materials $10, direct labor $4, variable overhead $2, fixed overhead $6 (unavoidable). Sorrento offers the part for $18. Buying would raise other costs by $12,000 a year.',ask:'Should National City make or buy?',o:['Make, saving $100,000','Buy, saving $188,000','Buy, saving $112,000','Make, saving $12,000','Make, saving $112,000'],a:4,m:['Make (relevant only) = ($10 + $4 + $2) × 50,000 = $800,000','Buy = $18 × 50,000 + $12,000 = $912,000','Make saves <b>$112,000</b>; the $6 fixed overhead is irrelevant.']},
+{ch:C8,t:'Sell or process further',s:'A joint process turns 10,000 gallons of zentrol into 4,000 gallons of zen and 6,000 of trol, at a joint cost of $30,000. At split-off, zen sells for $5/gal. Processing zen further costs $9,000 and yields 3,800 gallons of prozen, which sells for $8/gal.',ask:'Should zen be processed further?',o:['No, income decreases by $1,400','Yes, income increases by $1,400','No, income decreases by $9,000','Yes, income increases by $10,400','It doesn’t matter'],a:1,m:['Process further: 3,800 × $8 − $9,000 = $21,400','Sell at split-off: 4,000 × $5 = $20,000','Difference = <b>+$1,400</b>; the joint cost is sunk.']},
+{ch:C8,t:'Constrained resource',s:'Coronado makes standard and deluxe backpacks with unit contribution margins of $15 and $24. Machine time is limited to 12,000 hours a year. A standard needs 0.30 hours and a deluxe needs 0.60 hours.',ask:'What is the total contribution margin of the optimal mix?',o:['$480,000','$540,000','$600,000','$288,000','$40,000'],a:2,m:['CM per machine hour: standard $15 ÷ 0.30 = $50; deluxe $24 ÷ 0.60 = $40','Make only standard: 12,000 ÷ 0.30 = 40,000 units','40,000 × $15 = <b>$600,000</b>'],note:'Assumes unlimited demand for standard backpacks.'},
+{ch:C9,t:'Production budget',s:'A company plans to sell 800 units at $25 each. It has 120 units in beginning inventory and wants 90 units in ending inventory.',ask:'How many units should it produce?',o:['770','830','800','1,010','590'],a:0,m:['Production = sales + desired ending − beginning','800 + 90 − 120 = <b>770 units</b>']},
+{ch:C9,t:'Materials purchases budget',s:'Budgeted production: October 30,000 units, November 36,000, December 32,000. Each unit needs 3 pounds of material. Ending materials inventory each month equals 30% of the next month’s production needs (met in September).',ask:'How many pounds should be purchased in November?',o:['108,000 lb','111,600 lb','104,400 lb','136,800 lb','34,800 lb'],a:2,m:['November needs: 36,000 × 3 = 108,000 lb','Desired ending: 30% × (32,000 × 3) = 28,800 lb','Beginning: 30% × 108,000 = 32,400 lb','108,000 + 28,800 − 32,400 = <b>104,400 lb</b>']},
+{ch:C9,t:'Cash receipts budget',s:'Budgeted sales: March $200,000, April $250,000, May $220,000. 30% of sales are cash. Credit sales are collected 60% in the month of sale and 38% in the following month.',ask:'What are total cash receipts for April?',o:['$180,000','$158,200','$226,000','$250,000','$233,200'],a:4,m:['April cash sales: 30% × $250,000 = $75,000','April credit collected: 60% × 70% × $250,000 = $105,000','March credit collected: 38% × 70% × $200,000 = $53,200','Total = <b>$233,200</b>']},
+{ch:C9,t:'Flexible budget variance',s:'The August static budget assumed 8,000 direct labor hours. Actual activity was 10,000 hours.',tbl:tb(['Cost','Static (8,000 hrs)','Actual (10,000 hrs)'],[['Direct materials','$64,000','$83,000'],['Power','$20,000','$24,000'],['Supervisor salary','$9,000','$9,000'],['<b>Total</b>','<b>$93,000</b>','<b>$116,000</b>']]),ask:'What is the flexible budget variance?',o:['$23,000 U','$2,000 U','$2,000 F','$250 F','None of these'],a:1,m:['Flex variable costs by 10,000 ÷ 8,000: materials $80,000, power $25,000','Salary is fixed: $9,000 → flexible budget $114,000','$116,000 − $114,000 = <b>$2,000 U</b>']},
+{ch:C10,t:'Materials quantity',s:'A company produced 30,000 units in March. The standard is 4 pounds per unit at $3.00 per pound. The materials usage variance was $18,000 unfavorable.',ask:'How many pounds were actually used?',o:['114,000 lb','138,000 lb','102,000 lb','126,000 lb'],a:3,m:['Standard quantity = 30,000 × 4 = 120,000 lb','$18,000 ÷ $3.00 = 6,000 lb over standard (unfavorable = used more)','120,000 + 6,000 = <b>126,000 lb</b>']},
+{ch:C10,t:'Labor rate',s:'In June, 8,000 direct labor hours were worked. The standard rate is $15 per hour, and the labor rate variance was $6,000 favorable.',ask:'What was the actual cost per hour?',o:['$14.25','$15.75','$15.00','$13.50'],a:0,m:['$6,000 ÷ 8,000 hours = $0.75 per hour','Favorable means the actual rate was lower','$15.00 − $0.75 = <b>$14.25</b>']},
+{ch:C10,t:'Actual labor rate',s:'La Mesa produced 4,000 kites in May. Actual labor was 3 hours per kite; the standard is 2.5 hours at $12 per hour. The labor rate variance was $9,000 unfavorable.',ask:'What was the actual rate per hour?',o:['$11.25','$12.90','$12.75','$14.25'],a:2,m:['Actual hours = 4,000 × 3 = 12,000','$9,000 ÷ 12,000 = $0.75 above standard','$12.00 + $0.75 = <b>$12.75</b>']},
+{ch:C10,t:'Variable overhead variance',s:'Clairemont’s standard variable overhead rate is $6.00 per direct labor hour, with 2 standard hours per unit. In October it worked 9,000 hours, incurred $52,000 of variable overhead, and made 4,000 units.',ask:'What was the total variable overhead variance?',o:['$2,000 F','$6,000 U','$4,000 F','$4,000 U'],a:3,m:['Applied = $6.00 × (2 × 4,000) = $48,000','$52,000 − $48,000 = <b>$4,000 U</b>','Split: $2,000 F spending + $6,000 U efficiency']},
+{ch:C12,t:'Payback period',s:'Marcus invested $240,000 in a project that pays the same amount each year for 12 years. The payback period is 8 years.',ask:'What is the yearly cash inflow?',o:['$30,000','$20,000','$240,000','$60,000','Cannot be determined'],a:0,m:['Annual inflow = investment ÷ payback period','$240,000 ÷ 8 = <b>$30,000</b>','The 12-year life isn’t needed.']},
+{ch:C12,t:'Net present value',s:'Hillcrest buys equipment for $90,000 with a 5-year life and 12% cost of capital. Each year: cash revenues $75,000, cash expenses $45,000, straight-line depreciation $18,000, income $12,000. Annuity factor (5 periods, 12%) = 3.60478.',ask:'What is the NPV (nearest dollar)?',o:['$108,143','($46,743)','$18,143','$60,000'],a:2,m:['Depreciation isn’t a cash flow: $75,000 − $45,000 = $30,000/yr','PV = $30,000 × 3.60478 = $108,143','NPV = $108,143 − $90,000 = <b>$18,143</b>']},
+{ch:C12,t:'IRR vs. required return',s:'A project has an IRR of 9%. North Park requires a minimum return of 11%.',ask:'What is the project’s NPV?',o:['Positive','Infinite','Zero','Negative','None of these'],a:3,m:['NPV is zero only at the IRR.','Discounting at 11% (above the IRR) makes NPV <b>negative</b>.']},
+{ch:C12,t:'Comparing IRRs',s:'Kearny Mesa is comparing two projects (no depreciation). Project A: $454,895 investment, $120,000 a year for 5 years. Project B: $583,300 investment, $150,000 a year for 6 years.',ask:'Which project has the higher IRR?',o:['Project A, IRR 10%','Project B, IRR 14%','Project A, IRR 12%','Project B, IRR 12%','Same IRR'],a:1,m:['Even cash flows: factor at IRR = investment ÷ annual cash flow','A: 454,895 ÷ 120,000 = 3.79079 → 10% (5 periods)','B: 583,300 ÷ 150,000 = 3.88867 → 14% (6 periods)','<b>Project B</b> has the higher IRR.']}
+];
+const N=Q.length,app=document.getElementById('app'),pf=document.getElementById('pf'),sc=document.getElementById('sc');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L='abcde';
+let mem={};try{mem=JSON.parse(localStorage.getItem('mgt5live')||'{}')}catch(e){}
+const keep=()=>{try{localStorage.setItem('mgt5live',JSON.stringify(mem))}catch(e){}};
+if(!mem.pid){mem.pid=Math.random().toString(36).slice(2,10);keep()}
+let room=null,user=null,role=null;
+
+/* ---------------- HOST ---------------- */
+const H={phase:'lobby',i:0,lim:mem.lim||30,qStart:0,ends:0,paused:null,players:{},online:new Set(),ans:{},res:{},tk:null,hb:null};
+const st=p=>p&&(p.state||p.presence||p.data||p);
+function rank(){return Object.entries(H.players).map(([id,p])=>({id,nick:p.nick,score:p.score,gain:p.gain||0})).sort((a,b)=>b.score-a.score)}
+function rem(){return H.paused!=null?H.paused:Math.max(0,H.ends-Date.now())}
+function bcast(){if(!room)return;const q=Q[H.i],r=rank(),out={phase:H.phase,i:H.i,total:N,n:q.o.length,opts:q.o,rem:H.phase==='q'?rem():0,lim:H.lim*1000,paused:H.paused!=null};
+ if(H.phase==='reveal'||H.phase==='board'||H.phase==='end'){out.a=q.a;out.res={};r.forEach((p,k)=>{const x=H.res[H.i]&&H.res[H.i][p.id];out.res[p.id]={s:p.score,r:k+1,ok:x?x.ok:false,g:x?x.g:0,ans:x?x.k:null}});out.top=r.slice(0,5).map(p=>({nick:p.nick,score:p.score}))}
+ try{room.emit('state',out)}catch(e){}}
+function onPeers(list){
+ H.online=new Set();
+ (Array.isArray(list)?list:Object.values(list||{})).forEach(p=>{const s=st(p);if(!s||!s.pid||typeof s.nick!=='string')return;
+  const id=String(s.pid).slice(0,20),nick=s.nick.trim().slice(0,20)||'Player';H.online.add(id);
+  if(!H.players[id])H.players[id]={nick,score:0};else H.players[id].nick=nick;
+  if(H.phase==='q'&&s.q===H.i&&Number.isInteger(s.k)&&s.k>=0&&s.k<Q[H.i].o.length){const A=H.ans[H.i]||(H.ans[H.i]={});
+   if(!A[id])A[id]={k:s.k,ms:H.lim*1000-rem()}}});
+ if(H.phase==='lobby')hostLobby();else if(H.phase==='q'){upCount();const A=H.ans[H.i]||{},need=[...H.online].filter(id=>H.players[id]).length;if(need&&Object.keys(A).length>=need)reveal()}}
+function upCount(){const e=document.getElementById('cnt');if(e){const A=H.ans[H.i]||{};e.textContent=Object.keys(A).length;document.getElementById('of').textContent=H.online.size}}
+function hostHead(){pf.style.width=(H.phase==='end'?100:H.phase==='lobby'?0:(H.i+(H.phase==='q'?0:1))/N*100)+'%';sc.innerHTML=`Players <b>${H.online.size}</b>`}
+function hostLobby(){hostHead();const names=[...H.online].map(id=>H.players[id]&&H.players[id].nick).filter(Boolean);
+ const keepSet=document.getElementById('lm');
+ if(!document.getElementById('lob')){
+ app.innerHTML=`<section class="hero" id="lob"><div><h1>MGT 5 Final Review, live</h1>
+ ${room?`<p>Students: go to <b class="url">${esc(location.origin+location.pathname)}</b> on your phone, tap Join and enter the PIN.</p><div class="pin">Game PIN <b>${H.pin}</b></div>`:'<p>Live play couldn’t connect (check the internet), so this runs on one screen only.</p>'}
+ <div class="field"><label for="lm">Time per question</label><select id="lm">${[20,30,60,90,120].map(s=>`<option value="${s}" ${s==H.lim?'selected':''}>${s} seconds</option>`).join('')}</select></div>
+ <div class="field"><label for="stq">Start at</label><select id="stq">${Q.map((q,k)=>`<option value="${k}">Q${k+1} · ${q.t}</option>`).join('')}</select></div>
+ <button class="btn go" id="go">Start game</button></div>
+ <div><div class="joined"><b id="jn">0</b> players joined</div><div class="names" id="nm"></div></div></section>`;
+ document.getElementById('go').onclick=()=>{H.lim=+document.getElementById('lm').value;mem.lim=H.lim;keep();H.i=+document.getElementById('stq').value;Object.values(H.players).forEach(p=>{p.score=0;p.gain=0});H.ans={};H.res={};ask()}}
+ document.getElementById('jn').textContent=names.length;
+ document.getElementById('nm').innerHTML=names.length?names.map(n=>`<span class="nmc">${esc(n)}</span>`).join(''):'<span class="wait">Waiting for players…</span>'}
+function ask(){clearInterval(H.tk);H.phase='q';H.paused=null;H.ans[H.i]={};H.ends=Date.now()+H.lim*1000;const q=Q[H.i];hostHead();
+ app.innerHTML=`<div class="qtop"><span class="ch">${q.ch}</span><span class="qn">Question ${H.i+1} of ${N}</span>
+ <span class="ansd"><b id="cnt">0</b> / <span id="of">${H.online.size}</span> answered</span>
+ <div class="timer" id="tmr"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="19"/><circle id="arc" cx="22" cy="22" r="19" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg><b id="tn">${H.lim}</b></div></div>
+ <article class="stem"><h2>${q.t}</h2><p>${q.s}</p>${q.tbl||''}<p class="ask">${q.ask}</p></article>
+ <div class="grid n${q.o.length}">${q.o.map((o,k)=>`<div class="tile c${k}" data-k="${k}">${svg(k)}<span class="lt">${L[k]}</span><span class="tx">${o}</span><span class="mk"></span></div>`).join('')}</div>
+ <div id="md"></div>
+ <div class="ctrl"><button class="btn" id="ps">Pause</button><button class="btn" id="ad">+15 s</button><button class="btn go" id="nx">Reveal answer</button><span class="keys">Space: reveal / next · P: pause</span></div>`;
+ document.getElementById('ps').onclick=pause;document.getElementById('ad').onclick=()=>{if(H.paused!=null)H.paused+=15000;else H.ends+=15000;bcast()};
+ document.getElementById('nx').onclick=next;H.tk=setInterval(tick,250);tick();bcast()}
+function tick(){const r=rem()/1000,tn=document.getElementById('tn'),arc=document.getElementById('arc');if(!tn)return;
+ tn.textContent=Math.ceil(r);arc.style.strokeDashoffset=119.4*(1-Math.min(1,r/H.lim));document.getElementById('tmr').classList.toggle('low',r<=5);
+ if(r<=0&&H.phase==='q')reveal()}
+function pause(){if(H.phase!=='q')return;const b=document.getElementById('ps');
+ if(H.paused!=null){H.ends=Date.now()+H.paused;H.paused=null;b.textContent='Pause'}else{H.paused=rem();b.textContent='Resume'}bcast()}
+function reveal(){if(H.phase!=='q')return;clearInterval(H.tk);H.phase='reveal';const q=Q[H.i],A=H.ans[H.i]||{},R=H.res[H.i]={};
+ Object.entries(H.players).forEach(([id,p])=>{const x=A[id];const ok=!!x&&x.k===q.a;const g=ok?Math.round(1000*(1-Math.min(1,x.ms/(H.lim*1000))/2)):0;
+  p.streak=ok?(p.streak||0)+1:0;p.score+=g;p.gain=g;R[id]={ok,g,k:x?x.k:null}});
+ const cnt=q.o.map((_,k)=>Object.values(A).filter(x=>x.k===k).length),mx=Math.max(1,...cnt);
+ app.querySelectorAll('.tile').forEach(t=>{const k=+t.dataset.k;t.classList.add(k===q.a?'right':'dim');t.querySelector('.mk').innerHTML=`<span class="ct">${cnt[k]}</span>`;t.style.setProperty('--w',(cnt[k]/mx*100)+'%')});
+ document.getElementById('md').innerHTML=`<section class="method"><h3>Answer: <span>${L[q.a]}) ${q.o[q.a]}</span></h3><ol>${q.m.map(x=>`<li>${x}</li>`).join('')}</ol>${q.note?`<p class="note">${q.note}</p>`:''}</section>`;
+ document.getElementById('nx').textContent='Scoreboard →';document.getElementById('ps').disabled=true;document.getElementById('ad').disabled=true;hostHead();bcast()}
+function board(){H.phase=H.i===N-1?'end':'board';hostHead();const r=rank();
+ if(H.phase==='end'){const pod=r.slice(0,3);
+  app.innerHTML=`<h2 class="big">Final results</h2><div class="podium">${[1,0,2].map(k=>pod[k]?`<div class="pd p${k}"><span class="pn">${esc(pod[k].nick)}</span><span class="ps">${pod[k].score.toLocaleString()}</span><div class="blk">${k+1}</div></div>`:'<div></div>').join('')}</div>
+  <div class="board">${r.slice(3,15).map((p,k)=>`<div class="row"><span class="rk">${k+4}</span>${esc(p.nick)}<b>${p.score.toLocaleString()}</b></div>`).join('')}</div>
+  <div class="ctrl"><button class="btn go" id="ag">Back to lobby</button></div>`;
+  document.getElementById('ag').onclick=()=>{H.phase='lobby';app.innerHTML='';hostLobby();bcast()}}
+ else{app.innerHTML=`<h2 class="big">Scoreboard</h2><p class="sub">After question ${H.i+1} of ${N}</p>
+  <div class="board">${r.length?r.slice(0,5).map((p,k)=>`<div class="row"><span class="rk">${k+1}</span>${esc(p.nick)}${p.gain?`<span class="gn">+${p.gain}</span>`:''}<b>${p.score.toLocaleString()}</b></div>`).join(''):'<div class="row">No players yet</div>'}</div>
+  <div class="ctrl"><button class="btn go" id="nx">Next question →</button><span class="keys">Space: next</span></div>`;
+  document.getElementById('nx').onclick=next}
+ bcast()}
+function next(){if(H.phase==='q')reveal();else if(H.phase==='reveal')board();else if(H.phase==='board'){H.i++;ask()}}
+
+/* ---------------- PLAYER ---------------- */
+const P={s:null,joined:false,picked:{},ends:0,tk:null,lastKey:''};
+function pres(o){if(room)try{room.presence(Object.assign({pid:mem.pid,nick:mem.nick||''},o))}catch(e){}}
+function playerJoin(msg){pf.style.width='0';sc.textContent='';const hp=(location.hash.match(/\d{4,8}/)||[''])[0];
+ app.innerHTML=`<section class="pj"><h1>Join the MGT 5 review game</h1>
+ <form id="jf"><div class="field"><label for="pn">Game PIN</label><input id="pn" inputmode="numeric" maxlength="8" autocomplete="off" value="${esc(hp||mem.pin||'')}" placeholder="Shown on the big screen"></div>
+ <div class="field"><label for="nk">Nickname</label><input id="nk" maxlength="20" autocomplete="off" value="${esc(mem.nick||'')}" placeholder="e.g. Accrual Andy"></div><button class="btn go" type="submit" id="jb">Join</button></form>
+ <p class="sub" id="jm">${esc(msg||'Your nickname is shown on the big screen.')}</p></section>`;
+ document.getElementById('jf').onsubmit=async e=>{e.preventDefault();const pin=document.getElementById('pn').value.replace(/\D/g,''),v=document.getElementById('nk').value.trim().slice(0,20);
+  if(!pin||!v){document.getElementById('jm').textContent='Enter the PIN and a nickname.';return}
+  document.getElementById('jb').disabled=true;document.getElementById('jm').textContent='Connecting…';
+  try{room=await playerRoom(pin)}catch(err){return playerJoin(err==='nopin'?'No game found with that PIN. Check the big screen.':'Couldn’t connect. Check your internet and try again.')}
+  mem.nick=v;mem.pin=pin;keep();room.on('state',onState);P.joined=true;pres({});playerRender()}}
+function playerRender(){if(!P.joined)return playerJoin();const s=P.s;clearInterval(P.tk);
+ sc.innerHTML=`<b>${esc(mem.nick)}</b>`;
+ if(!s||s.phase==='lobby'){pf.style.width='0';app.innerHTML=`<section class="pm"><h2 class="big">You’re in!</h2><p class="sub">See your nickname on the screen? The game starts soon.</p></section>`;return}
+ pf.style.width=((s.i+(s.phase==='q'?0:1))/s.total*100)+'%';
+ const me=s.res&&s.res[mem.pid];
+ if(s.phase==='q'){const pk=P.picked[s.i];
+  if(pk!=null){app.innerHTML=`<section class="pm"><p class="sub">Question ${s.i+1}</p><div class="lock c${pk}">${svg(pk)}<span>${L[pk]}) ${esc(s.opts[pk])}</span></div><h2 class="big">Answer locked in</h2><p class="sub">Waiting for the reveal…</p></section>`;return}
+  app.innerHTML=`<div class="qtop"><span class="qn">Question ${s.i+1} of ${s.total}</span><span class="pt" id="pt"></span></div>
+  <div class="pgrid n${s.n}">${s.opts.map((o,k)=>`<button class="tile c${k}" data-k="${k}">${svg(k)}<span class="lt">${L[k]}</span><span class="tx">${esc(o)}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;P.picked[s.i]=k;pres({q:s.i,k});playerRender()});
+  P.tk=setInterval(()=>{const e=document.getElementById('pt');if(e)e.textContent=s.paused?'Paused':Math.max(0,Math.ceil((P.ends-Date.now())/1000))+' s'},250);return}
+ if(s.phase==='reveal'){const pk=P.picked[s.i],ok=me?me.ok:pk===s.a;
+  app.innerHTML=`<section class="pm res ${ok?'good':'bad'}"><h2 class="big">${ok?'Correct!':pk==null?'Time’s up':'Not quite'}</h2>
+  ${ok&&me?`<p class="gain">+${me.g} points</p>`:''}${!ok?`<p class="sub">Answer: ${L[s.a]}) ${esc(s.opts[s.a])}</p>`:''}
+  ${me?`<p class="stand">${me.s.toLocaleString()} pts · ${ord(me.r)} place</p>`:''}</section>`;return}
+ if(s.phase==='board'||s.phase==='end'){app.innerHTML=`<section class="pm"><h2 class="big">${s.phase==='end'?'Game over':'Scoreboard'}</h2>${me?`<p class="stand big2">${ord(me.r)} place</p><p class="sub">${me.s.toLocaleString()} points</p>`:'<p class="sub">Watch the big screen.</p>'}</section>`}}
+const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10<4?n%10:0]);
+function onState(a){const s=a&&a.phase?a:(a&&a.data)||a;if(!s||!s.phase||!Array.isArray(s.opts))return;if(s.phase==='lobby')P.picked={};
+ const key=s.phase+':'+s.i+':'+!!s.paused;if(s.phase==='q')P.ends=Date.now()+(+s.rem||0);
+ const changed=key!==P.lastKey;P.s=s;P.lastKey=key;
+ if(s.phase==='q'&&P.picked[s.i]!=null)pres({q:s.i,k:P.picked[s.i]});
+ if(changed&&P.joined)playerRender()}
+
+/* ---------------- TRANSPORT (PeerJS) ---------------- */
+const PFX='mgt5review-';let lastSent=null;
+function hostRoom(pin){return new Promise((res,rej)=>{if(typeof Peer==='undefined')return rej('nolib');
+ const peer=new Peer(PFX+pin),conns=new Map(),pr={};let pf2=()=>{};const fire=()=>pf2(Object.values(pr).map(o=>({state:o})));
+ peer.on('open',()=>res({emit:(t,d)=>{lastSent=d;conns.forEach(c=>{if(c.open)try{c.send(d)}catch(e){}})},onPeers:f=>{pf2=f},on(){},presence(){}}));
+ peer.on('connection',c=>{conns.set(c.peer,c);c.on('open',()=>{if(lastSent)try{c.send(lastSent)}catch(e){}});
+  c.on('data',d=>{if(d&&d.t==='p'&&d.o&&typeof d.o==='object'){pr[c.peer]=d.o;fire()}});
+  const gone=()=>{conns.delete(c.peer);delete pr[c.peer];fire()};c.on('close',gone);c.on('error',gone)});
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+ peer.on('error',e=>rej(e&&e.type==='unavailable-id'?'taken':'net'));setTimeout(()=>rej('net'),15000)})}
+function playerRoom(pin){return new Promise((res,rej)=>{if(typeof Peer==='undefined')return rej('nolib');
+ const peer=new Peer();let conn=null,fn=()=>{},last=null,ok=false;
+ const api={emit(){},onPeers(){},on:(t,f)=>{fn=f},presence:o=>{last=o;if(conn&&conn.open)try{conn.send({t:'p',o})}catch(e){}}};
+ const link=()=>{conn=peer.connect(PFX+pin,{reliable:true});conn.on('open',()=>{ok=true;if(last)conn.send({t:'p',o:last});res(api)});
+  conn.on('data',d=>fn(d));conn.on('close',()=>{if(ok)setTimeout(link,1500)})};
+ peer.on('open',link);peer.on('error',e=>{if(!ok)rej(e&&e.type==='peer-unavailable'?'nopin':'net');else if(e&&e.type==='peer-unavailable')setTimeout(link,3000)});
+ setTimeout(()=>{if(!ok)rej('net')},15000)})}
+
+/* ---------------- START ---------------- */
+function chooser(){const hp=/\d{4,8}/.test(location.hash);if(hp)return startPlayer();
+ app.innerHTML=`<section class="hero"><div><h1>MGT 5 Final Review, live</h1><p>Practice Exam 2 as a live game: the host projects the questions, everyone answers on their phone.</p>
+ <div class="ctrl"><button class="btn go" id="bp">Join a game</button><button class="btn" id="bh">Host on this screen</button></div></div>
+ <div class="stack" aria-hidden="true">${[0,1,2,3].map(k=>`<div class="c${k}">${svg(k)}</div>`).join('')}</div></section>`;
+ document.getElementById('bh').onclick=()=>startHost();document.getElementById('bp').onclick=()=>startPlayer()}
+async function startHost(){role='host';app.innerHTML='<p class="sub">Creating a game…</p>';
+ for(let t=0;t<4&&!room;t++){H.pin=String(Math.floor(100000+Math.random()*900000));try{room=await hostRoom(H.pin)}catch(e){room=null;if(e!=='taken')break}}
+ hostLobby();if(room){room.onPeers(onPeers);clearInterval(H.hb);H.hb=setInterval(bcast,1500);bcast()}}
+function startPlayer(){role='player';playerJoin()}
+document.addEventListener('keydown',e=>{if(role!=='host'||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();next()}else if(e.key.toLowerCase()==='p')pause()});
+chooser();
+
+}
+</script>
+</body>
+</html>
